@@ -408,7 +408,7 @@ let curProj=null,revMode='week',revAnchor=today(),arTab='task';
 let UID=null,FS=null,AUTH=null,unsubs=[];
 const lk=k=>'ssh_'+(UID||'local')+'_'+k;
 const refs={},timers={},saving={},dirty={};
-function setSync(s,msg){const el=$('#sync');el.dataset.s=s;el.querySelector('span').textContent=msg||({ok:'Đã lưu & đồng bộ',saving:'Đang lưu…',local:'Lưu trên máy này',slow:'Chưa kết nối được',err:'Lưu chưa được'})[s]}
+function setSync(s,msg){const el=$('#sync');el.dataset.s=s;el.querySelector('span').textContent=msg||({ok:'Đã lưu & đồng bộ',saving:'Đang lưu…',local:'Lưu trên máy này',slow:'Đang chờ máy chủ…',err:'Lưu chưa được'})[s]}
 function persist(k){lsSet(lk(k),S[k]);if(!refs[k])return;dirty[k]=true;setSync('saving');clearTimeout(timers[k]);timers[k]=setTimeout(()=>flush(k),700)}
 async function flush(k){
   if(!refs[k])return;if(saving[k]){timers[k]=setTimeout(()=>flush(k),400);return}
@@ -419,14 +419,15 @@ async function flush(k){
   if(retry){dirty[k]=true;timers[k]=setTimeout(()=>flush(k),1500+Math.random()*1500)}}
 function loadLocal(){S=blank();KEYS.forEach(k=>{const v=lsGet(lk(k),null);if(v)S[k]=v});KEYS.forEach(k=>S[k]=norm(k,S[k]));if(S.cfg.theme&&S.cfg.theme!==theme)applyTheme(S.cfg.theme)}
 function detach(){unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];KEYS.forEach(k=>{delete refs[k];clearTimeout(timers[k]);dirty[k]=false})}
-function attach(id,mk){detach();UID=id;loadLocal();render();setSync('saving','Đang tải…');const to=setTimeout(()=>setSync('slow'),10000);
+function attach(id,mk,fb){detach();UID=id;loadLocal();render();setSync('saving','Đang tải…');const to=setTimeout(()=>setSync('slow'),12000);
   KEYS.forEach(k=>{refs[k]=mk(k);
-    unsubs.push(refs[k].onSnapshot(snap=>{
+    const nx=snap=>{
       if(!snap.metadata.fromCache)clearTimeout(to);
       if(dirty[k]||saving[k]||snap.metadata.hasPendingWrites)return;
       if(snap.exists){S[k]=norm(k,snap.data());lsSet(lk(k),S[k]);if(k==='cfg'&&S.cfg.theme&&S.cfg.theme!==theme)applyTheme(S.cfg.theme);render()}
       if(!snap.metadata.fromCache&&!KEYS.some(x=>dirty[x]))setSync('ok');
-    },err=>{clearTimeout(to);setSync('err',err&&err.code==='permission-denied'?'Chưa có quyền lưu (xem Rules)':'Lưu chưa được')}))})}
+    },er=err=>{clearTimeout(to);setSync('err',err&&err.code==='permission-denied'?'Chưa có quyền lưu (xem Rules)':'Lưu chưa được')};
+    unsubs.push(fb?refs[k].onSnapshot({includeMetadataChanges:true},nx,er):refs[k].onSnapshot(nx,er))})}
 const gate=$('#gate'),AERR={'auth/invalid-credential':'Sai email hoặc mật khẩu','auth/wrong-password':'Sai email hoặc mật khẩu','auth/invalid-login-credentials':'Sai email hoặc mật khẩu','auth/user-not-found':'Email này chưa có tài khoản, bấm “Tạo mới”','auth/email-already-in-use':'Email này đã có tài khoản, hãy đăng nhập','auth/weak-password':'Mật khẩu cần ít nhất 6 ký tự','auth/invalid-email':'Email chưa đúng','auth/unauthorized-domain':'Tên miền web chưa được thêm vào Firebase (Bước 4 trong hướng dẫn)','auth/operation-not-allowed':'Cách đăng nhập này chưa được bật trong Firebase','auth/network-request-failed':'Không có mạng, thử lại nhé','auth/too-many-requests':'Thử sai nhiều quá, đợi một lát rồi thử lại'};
 const aerr=e=>{const c=e&&e.code;if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return'';return AERR[c]||('Lỗi: '+(c||e))};
 function showGate(m){gate.hidden=false;$('#gload').hidden=m!=='loading';$('#gform').hidden=m==='loading'}
@@ -444,13 +445,15 @@ async function startSync(){
     firebase.initializeApp(CFG);AUTH=firebase.auth();FS=firebase.firestore();
     try{FS.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
     showGate('loading');
-    AUTH.onAuthStateChanged(u=>{if(u){gate.hidden=true;attach(u.uid,k=>FS.collection('users').doc(u.uid).collection('so').doc(k))}else{detach();UID=null;S=blank();S.cfg=norm('cfg',{});render();showGate('login');setSync('local','Chưa đăng nhập')}});
+    AUTH.onAuthStateChanged(u=>{if(u){gate.hidden=true;attach(u.uid,k=>FS.collection('users').doc(u.uid).collection('so').doc(k),true)}else{detach();UID=null;S=blank();S.cfg=norm('cfg',{});render();showGate('login');setSync('local','Chưa đăng nhập')}});
     return}
   let db=null,me=null;
   try{if(typeof claude!=='undefined'&&claude.use){db=await claude.use('db');const u=await claude.use('user');me=u?await u.id():null}}catch(e){}
   if(db&&me){attach(me,k=>db.doc('data/users/'+me+'/'+k));return}
   loadLocal();render();setSync('local')}
 
+window.addEventListener('offline',()=>setSync('slow','Mất mạng: vẫn ghi được, có mạng sẽ tự lưu'));
+window.addEventListener('online',()=>{if(Object.keys(refs).length)setSync(KEYS.some(x=>dirty[x])?'saving':'ok')});
 /* cảnh báo mở 2 tab */
 try{const bc=new BroadcastChannel('so-sinh-hoat');bc.onmessage=e=>{if(e.data==='hi')bc.postMessage('here');if(e.data==='here')$('#banner').hidden=false};bc.postMessage('hi')}catch(e){}
 $('#bannerx').addEventListener('click',()=>$('#banner').hidden=true);
