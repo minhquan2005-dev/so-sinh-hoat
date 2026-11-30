@@ -257,7 +257,7 @@ input[type=range]{padding:0;min-height:26px;background:none;border:0;accent-colo
     <label>Nội dung<input name="text" required autocomplete="off"></label>
     <div class="row"><label class="grow">Ngày<input type="date" name="date" required></label><label>Giờ<input type="time" name="time" class="w-time"></label></div>
     <div class="row"><label class="grow">Nhóm<select name="tag"></select></label><label class="grow">Trạng thái<select name="status"><option value="todo">Cần làm</option><option value="doing">Đang làm</option><option value="done">Xong</option></select></label></div>
-    <div class="row between" style="margin-top:6px"><span><button type="button" class="ghost" data-act="edit-del" id="mdel" style="padding-left:0">Xoá</button><button type="button" class="ghost" data-act="edit-arch" id="march">Cất vào Lưu trữ</button></span><span class="row"><button type="button" data-act="close">Huỷ</button><button class="pri">Lưu</button></span></div>
+    <div class="row between" style="margin-top:6px"><span><button type="button" class="ghost" data-act="edit-del" id="mdel" style="padding-left:0">Xoá</button><button type="button" class="ghost" data-act="edit-arch" id="march">Cất vào Lưu trữ</button></span><span class="row"><button type="button" data-act="close">Huỷ</button><button type="button" data-act="edit-more" id="mmore">Lưu &amp; thêm tiếp</button><button class="pri">Lưu</button></span></div>
   </form>
 </div>
 <div class="modal" id="gmodal" hidden>
@@ -554,7 +554,7 @@ function rightTimeline(){
     return `<div class="tl${d===today()?' today':''}"><div><div class="d1">${esc(rel(d))}</div><div class="d2">${dd.getDate()}</div><div class="muted">tháng ${dd.getMonth()+1} · ${dd.getFullYear()}</div><div class="muted" style="font-size:12px">${ts.length} việc · ${rs.length} lời nhắc</div></div>
     <div class="its">${ts.map(x=>`<button class="tli" style="--c:${gc(x.tag)}" data-act="edit" data-id="${esc(x.id)}"><span class="tm">${esc(x.time||'')}</span><span class="grow ${x.status==='done'?'done-t':''}">${esc(x.text)}</span><span class="muted" style="font-size:12px">${esc(gById(x.tag).name)} · ${ST[x.status]}</span></button>`).join('')}
       ${rs.map(r=>`<div class="tli" style="--c:${r.imp?'#e3a23a':'var(--mute)'}"><span class="tm">🔔 ${esc(r.at.slice(11))}</span><span class="grow ${r.done?'done-t':''}">${esc(r.text)}</span></div>`).join('')}
-      ${!ts.length&&!rs.length?`<button class="ghost sm" data-act="add-on" data-d="${d}" style="align-self:flex-start;padding-left:0">+ Thêm việc</button>`:''}</div></div>`}).join('')}
+      <button class="ghost sm" data-act="add-on" data-d="${d}" style="align-self:flex-start;padding-left:0">+ Thêm việc</button></div></div>`}).join('')}
 function rightMonth(){const [y,m]=calMonth.split('-').map(Number),first=new Date(y,m-1,1),off=(first.getDay()+6)%7,dim=new Date(y,m,0).getDate();
   const start=addDays(iso(first),-off),n=Math.ceil((off+dim)/7)*7,t=today();
   const cells=[...Array(n)].map((_,i)=>{const d=addDays(start,i),its=liveT().filter(x=>x.date===d).sort(byTime),rs=liveR().filter(r=>r.at.slice(0,10)===d),dd=new Date(d+'T00:00:00'),all=its.length+rs.length;
@@ -579,7 +579,7 @@ function vPlan(){
 function openEdit(id,date){const f=$('#modal form'),x=id?S.tasks.items.find(t=>t.id===id):null;
   f.tag.innerHTML=gOpts(x?x.tag:G()[0].id);
   f.id.value=x?x.id:'';f.text.value=x?x.text:'';f.date.value=x?x.date:(date||today());f.time.value=x?x.time||'':'';f.status.value=x?x.status:'todo';
-  $('#mtitle').textContent=x?'Sửa việc':'Việc mới';$('#mdel').hidden=!x;$('#march').hidden=!x;$('#modal').hidden=false;f.text.focus()}
+  $('#mtitle').textContent=x?'Sửa việc':'Việc mới';$('#mdel').hidden=!x;$('#march').hidden=!x;$('#mmore').hidden=!!x;$('#modal').hidden=false;f.text.focus()}
 function openGroup(id){const f=$('#gmodal form'),g=id?G().find(x=>x.id===id):null;f.id.value=g?g.id:'';f.name.value=g?g.name:'';f.c.value=g?g.c:SWC[G().length%SWC.length];
   $('#gtitle').textContent=g?'Sửa nhóm':'Nhóm mới';$('#gdel').hidden=!g||G().length<2;drawSw();$('#gmodal').hidden=false;f.name.focus()}
 function drawSw(){const f=$('#gmodal form');$('#gsw').innerHTML=SWC.map(c=>`<button type="button" style="--c:${c}" data-act="sw" data-c="${c}" aria-pressed="${f.c.value===c}" aria-label="Màu"></button>`).join('')}
@@ -762,6 +762,9 @@ document.addEventListener('click',e=>{
   if(a==='grp-edit'){e.stopPropagation();openGroup(id);return}
   if(a==='grp-new'){openGroup(null);return}
   if(a==='add-on'){openEdit(null,b.dataset.d);return}
+  if(a==='edit-more'){const f=$('#modal form');if(!f.reportValidity())return;const tx=f.text.value.trim();if(!tx)return;
+    S.tasks.items.push({id:uid(),date:f.date.value,time:f.time.value||'',text:tx,tag:f.tag.value,status:f.status.value});persist('tasks');
+    f.text.value='';f.time.value='';render();f.text.focus();toast('Đã thêm “'+tx+'”, gõ việc tiếp theo');return}
   if(a==='edit-del'){const i=fi(S.tasks.items,$('#modal form').id.value);$('#modal').hidden=true;if(i>=0)rm(S.tasks.items,i,'tasks','Đã xoá việc')}
   else if(a==='edit-arch'){const t=S.tasks.items.find(x=>x.id===$('#modal form').id.value);$('#modal').hidden=true;if(t){t.arch=true;persist('tasks');toast('Đã cất vào Lưu trữ',()=>{t.arch=false;persist('tasks')})}}
   else if(a==='grp-del'){const gid=$('#gmodal form').id.value,i=fi(G(),gid);if(i<0||G().length<2)return;if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Bấm lần nữa: việc trong nhóm sẽ chuyển sang nhóm khác';return}
