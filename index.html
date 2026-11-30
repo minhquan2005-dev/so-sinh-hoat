@@ -177,11 +177,18 @@ button.glass{cursor:pointer}
 .rcard button{background:rgba(255,255,255,.7);color:#17201c;border-color:rgba(0,0,0,.08)}
 .rcard button.on{background:#17201c;color:#fff}
 .ptime{font-size:46px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.snds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.snds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.scard{max-height:calc(100% - 90px);overflow-y:auto}
+.mixes{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.mixg{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.mixg>span{font-size:12px;font-weight:700;width:36px;opacity:.65}
+.rcard .mix{min-height:38px;padding:4px 14px;border-radius:999px;font-size:14px;font-weight:500}
+.rcard details summary{cursor:pointer;font-size:14px;font-weight:700;margin-top:12px;min-height:30px}
+.sgl{font-size:12px;font-weight:700;opacity:.65;margin:10px 0 4px}
 .snd{display:flex;flex-direction:column;gap:2px}
 .snd button{min-height:38px;font-size:14px;padding:4px 8px}
 input[type=range]{padding:0;min-height:26px;background:none;border:0;accent-color:var(--acc);width:100%}
-@media(max-width:760px){.rbot{grid-template-columns:minmax(0,1fr)}.snds{grid-template-columns:repeat(2,minmax(0,1fr))}.relax{height:auto;min-height:760px}}
+@media(max-width:760px){.rbot{grid-template-columns:minmax(0,1fr)}.scard{max-height:none}.snds{grid-template-columns:repeat(2,minmax(0,1fr))}.relax{height:auto;min-height:760px}}
 /* scene animation */
 .scene .tr,.scene .bt{transform-box:fill-box;transform-origin:50% 100%}
 .anim .tr{animation:sway calc(3.6s / var(--spd,1)) ease-in-out infinite alternate}
@@ -448,22 +455,58 @@ $('#tundo').addEventListener('click',()=>{if(undoFn)undoFn();undoFn=null;$('#toa
 
 /* ================= ÂM THANH ================= */
 let AC=null;const BUF={},PLAY={};
-const SND={song:['Sóng biển',1],mua:['Mưa rơi',.35],suoi:['Suối chảy',.9],gio:['Gió rừng',.9],trang:['Ồn trắng',.22],nau:['Ồn nâu',.6]};
+const SND={song:['Sóng biển',1,'sea'],vo:['Sóng vỗ bờ',.9,'sea'],gb:['Gió biển',.8,'sea'],hai:['Hải âu',.6,'sea'],chuong:['Chuông gió',.55,'sea'],
+ chim:['Chim hót',.5,'forest'],suoi:['Suối chảy',.9,'forest'],gio:['Gió rừng',.9,'forest'],de:['Dế kêu',.22,'forest'],lua:['Lửa trại',.8,'forest'],
+ mua:['Mưa rơi',.35,'all'],trang:['Ồn trắng',.22,'all'],nau:['Ồn nâu',.6,'all']};
+const MIX={forest:[['Rừng buổi sáng',{chim:.6,gio:.35,suoi:.35}],['Mưa trong rừng',{mua:.6,gio:.3,nau:.25}],['Đêm lửa trại',{de:.5,lua:.65,gio:.25}],['Suối tập trung',{suoi:.6,nau:.35}]],
+ sea:[['Bình minh trên biển',{song:.6,hai:.45,gb:.3}],['Sóng vỗ bờ',{vo:.75,gb:.4,song:.3}],['Đêm biển lặng',{song:.5,chuong:.4,gb:.2}],['Mưa trên biển',{mua:.5,song:.5,gb:.3}]]};
 const vols=lsGet('gr_vols',{});const vol=k=>vols[k]??.6;
 function ac(){if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();['white','brown'].forEach(t=>{const n=AC.sampleRate*4,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;if(t==='brown'){l=(l+.02*w)/1.02;d[i]=l*3.5}else d[i]=w*.5}BUF[t]=b})}
   if(AC.state==='suspended')AC.resume();return AC}
 const srcN=t=>{const s=AC.createBufferSource();s.buffer=BUF[t];s.loop=true;return s};
 const filt=(type,f,q)=>{const b=AC.createBiquadFilter();b.type=type;b.frequency.value=f;if(q)b.Q.value=q;return b};
 const lfo=(f,amt,target)=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.value=amt;o.connect(g);g.connect(target);o.start();return o};
-function sStart(k){const c=ac(),out=c.createGain();out.gain.value=0;out.connect(c.destination);const ns=[];let s;
-  if(k==='trang'){s=srcN('white');s.connect(out)}
-  else if(k==='nau'){s=srcN('brown');s.connect(out)}
-  else if(k==='mua'){s=srcN('white');const h=filt('highpass',1200),l=filt('lowpass',7000);s.connect(h);h.connect(l);l.connect(out);const s2=srcN('brown'),g2=c.createGain();g2.gain.value=.5;s2.connect(g2);g2.connect(out);s2.start();ns.push(s2)}
-  else if(k==='suoi'){s=srcN('brown');const b=filt('bandpass',900,.8);s.connect(b);b.connect(out);ns.push(lfo(.3,400,b.frequency))}
-  else{s=srcN('brown');const l=filt('lowpass',k==='gio'?500:900),g=c.createGain();g.gain.value=k==='gio'?.7:.55;s.connect(l);l.connect(g);g.connect(out);
+function loopEv(h,min,max,fn){const go=()=>{if(h.stop)return;try{fn()}catch(e){}h.t=setTimeout(go,(min+Math.random()*(max-min))*1000)};h.t=setTimeout(go,200+Math.random()*1500)}
+function pan(dst){const p=AC.createStereoPanner?AC.createStereoPanner():null;if(!p)return dst;p.pan.value=Math.random()*1.6-.8;p.connect(dst);return p}
+function env(dst,st,peak,a,d){const g=AC.createGain();g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(peak,st+a);g.gain.exponentialRampToValueAtTime(.0008,st+a+d);g.connect(dst);return g}
+function gull(out){const t=AC.currentTime,n=2+Math.floor(Math.random()*3),b=850+Math.random()*350,dst=pan(out);
+  for(let i=0;i<n;i++){const st=t+i*(.28+Math.random()*.1),o=AC.createOscillator(),f=AC.createBiquadFilter();o.type='sawtooth';f.type='bandpass';f.frequency.value=1900;f.Q.value=2.5;
+    o.frequency.setValueAtTime(b*1.25,st);o.frequency.linearRampToValueAtTime(b*1.75,st+.07);o.frequency.exponentialRampToValueAtTime(b*.85,st+.3);
+    o.connect(f);f.connect(env(dst,st,.22,.03,.28));o.start(st);o.stop(st+.35)}}
+function bird(out){const t=AC.currentTime,n=3+Math.floor(Math.random()*6),b=2600+Math.random()*1800,dst=pan(out);
+  for(let i=0;i<n;i++){const st=t+i*(.09+Math.random()*.05),o=AC.createOscillator();o.type='sine';const up=Math.random()<.5;
+    o.frequency.setValueAtTime(b*(up?1:1.3),st);o.frequency.exponentialRampToValueAtTime(b*(up?1.35:.95),st+.07);o.connect(env(dst,st,.16,.01,.08));o.start(st);o.stop(st+.12)}}
+function bell(out){const sc=[523,587,659,784,880,1047,1175,1319],n=1+Math.floor(Math.random()*3),t=AC.currentTime,dst=pan(out);
+  for(let i=0;i<n;i++){const st=t+i*(.15+Math.random()*.35),f=sc[Math.floor(Math.random()*sc.length)];
+    [[1,.18],[2.76,.05]].forEach(([m,a])=>{const o=AC.createOscillator();o.type='sine';o.frequency.value=f*m;o.connect(env(dst,st,a,.005,m>1?1.2:3.2));o.start(st);o.stop(st+3.4)})}}
+function crackleBuf(){const n=AC.sampleRate*4,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);
+  for(let k=0;k<160;k++){const p=Math.floor(Math.random()*n),len=Math.floor(AC.sampleRate*(.002+Math.random()*.018)),amp=.2+Math.random()*.8;for(let i=0;i<len&&p+i<n;i++)d[p+i]+=(Math.random()*2-1)*amp*Math.pow(1-i/len,3)}return b}
+function sStart(k){const c=ac(),out=c.createGain();out.gain.value=0;out.connect(c.destination);const ns=[],h={stop:false};let s;
+  const src=t=>{const x=srcN(t);ns.push(x);x.start();return x};
+  if(k==='trang')src('white').connect(out);
+  else if(k==='nau')src('brown').connect(out);
+  else if(k==='mua'){const h1=filt('highpass',1200),l=filt('lowpass',7000);src('white').connect(h1);h1.connect(l);l.connect(out);const g2=c.createGain();g2.gain.value=.5;src('brown').connect(g2);g2.connect(out)}
+  else if(k==='suoi'){const b=filt('bandpass',900,.8);src('brown').connect(b);b.connect(out);ns.push(lfo(.3,400,b.frequency))}
+  else if(k==='gio'||k==='song'){const l=filt('lowpass',k==='gio'?500:900),g=c.createGain();g.gain.value=k==='gio'?.7:.55;src('brown').connect(l);l.connect(g);g.connect(out);
     if(k==='gio')ns.push(lfo(.07,300,l.frequency),lfo(.11,.3,g.gain));else ns.push(lfo(.09,.45,g.gain))}
-  s.start();ns.push(s);out.gain.setTargetAtTime(vol(k)*SND[k][1],c.currentTime,.4);PLAY[k]={out,ns};updMini()}
-function sStop(k){const p=PLAY[k];if(!p)return;p.out.gain.setTargetAtTime(0,AC.currentTime,.2);setTimeout(()=>{p.ns.forEach(n=>{try{n.stop()}catch(e){}});p.out.disconnect()},900);delete PLAY[k];updMini()}
+  else if(k==='gb'){const b=filt('bandpass',700,.5),g=c.createGain();g.gain.value=.6;src('brown').connect(b);b.connect(g);g.connect(out);ns.push(lfo(.05,450,b.frequency),lfo(.08,.35,g.gain));
+    const hs=filt('highpass',4200),g2=c.createGain();g2.gain.value=.05;src('white').connect(hs);hs.connect(g2);g2.connect(out)}
+  else if(k==='vo'){const l=filt('lowpass',900),g=c.createGain();g.gain.value=.06;src('white').connect(l);l.connect(g);g.connect(out);
+    const r=c.createGain();r.gain.value=.35;src('brown').connect(r);r.connect(out);
+    loopEv(h,7,11,()=>{const t=AC.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(.9,t+2);g.gain.exponentialRampToValueAtTime(.06,t+6.5);
+      l.frequency.cancelScheduledValues(t);l.frequency.setValueAtTime(600,t);l.frequency.linearRampToValueAtTime(3200,t+2.1);l.frequency.exponentialRampToValueAtTime(700,t+6.5)})}
+  else if(k==='hai')loopEv(h,3,9,()=>gull(out));
+  else if(k==='chim'){loopEv(h,1.2,4,()=>bird(out))}
+  else if(k==='chuong')loopEv(h,2,6,()=>bell(out));
+  else if(k==='de'){[[4300,26,.7],[4650,31,1.1]].forEach(([f,r,sl])=>{const o=c.createOscillator();o.frequency.value=f;const g1=c.createGain();g1.gain.value=0;const g2=c.createGain();g2.gain.value=.5;
+    const q=c.createOscillator();q.type='square';q.frequency.value=r;const qa=c.createGain();qa.gain.value=.5;q.connect(qa);qa.connect(g1.gain);q.start();
+    o.connect(g1);g1.connect(g2);g2.connect(pan(out));o.start();ns.push(o,q,lfo(sl,.5,g2.gain))})}
+  else if(k==='lua'){const x=c.createBufferSource();x.buffer=BUF.crackle||(BUF.crackle=crackleBuf());x.loop=true;const hp=filt('highpass',350);x.connect(hp);hp.connect(out);x.start();ns.push(x);
+    const l=filt('lowpass',260),g=c.createGain();g.gain.value=.5;src('brown').connect(l);l.connect(g);g.connect(out)}
+  out.gain.setTargetAtTime(vol(k)*SND[k][1],c.currentTime,.4);PLAY[k]={out,ns,h};updMini()}
+function sStop(k){const p=PLAY[k];if(!p)return;p.h.stop=true;clearTimeout(p.h.t);p.out.gain.setTargetAtTime(0,AC.currentTime,.2);setTimeout(()=>{p.ns.forEach(n=>{try{n.stop()}catch(e){}});p.out.disconnect()},900);delete PLAY[k];updMini()}
+function playMix(t,i){const m=MIX[t][i];Object.keys(PLAY).forEach(sStop);Object.entries(m[1]).forEach(([k,v])=>{vols[k]=v});lsSet('gr_vols',vols);
+  Object.keys(m[1]).forEach(sStart);RX.mix=t+i;lsSet('ssh_rx',RX)}
 function chime(){try{const c=ac(),t=c.currentTime;[659,880,1047].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,t+i*.22);g.gain.linearRampToValueAtTime(.22,t+i*.22+.02);g.gain.exponentialRampToValueAtTime(.001,t+i*.22+.8);o.connect(g);g.connect(c.destination);o.start(t+i*.22);o.stop(t+i*.22+.9)})}catch(e){}}
 
 /* pomodoro */
@@ -626,7 +669,9 @@ function vRelax(){const night=RX.night==null?isDark():RX.night,lab=theme==='sea'
     <button class="glass" data-act="rx-pause">${RX.paused?'▶ Tiếp tục':'❚❚ Tạm dừng'}</button><button class="glass" data-act="rx-night">${night?'Chế độ ngày':'Chế độ đêm'}</button><button class="glass" data-act="rx-full" aria-label="Toàn màn hình">⛶</button></div>
   <div class="rbot"><div class="rcard"><div class="ptime" id="ptime">${mmss(P.left)}</div><div style="font-size:13px;opacity:.75;margin:4px 0 10px" id="pmode"></div>
       <div class="row" style="gap:6px"><button class="${P.run?'':'on'}" id="pbtn" data-act="ptog">${P.run?'Tạm dừng':'Bắt đầu'}</button><button data-act="preset">Đặt lại</button>${[[25,5],[50,10]].map(([f,b])=>`<button class="${P.focus===f?'on':''}" data-act="pset" data-f="${f}" data-b="${b}">${f}/${b}</button>`).join('')}</div></div>
-    <div class="rcard"><div style="font-weight:700;margin-bottom:8px">Âm thanh</div><div class="snds">${Object.entries(SND).map(([k,[n]])=>`<div class="snd"><button class="${PLAY[k]?'on':''}" data-act="snd" data-k="${k}">${PLAY[k]?'■ ':'▶ '}${n}</button><input type="range" min="0" max="1" step="0.05" value="${vol(k)}" data-vol="${k}" aria-label="Âm lượng ${n}"></div>`).join('')}</div></div></div></div>`}
+    <div class="rcard scard"><div class="row between"><b>Kết hợp sẵn</b>${Object.keys(PLAY).length?'<button class="sm" data-act="stopall">Tắt hết</button>':''}</div>
+      <div class="mixes">${[theme,theme==='sea'?'forest':'sea'].map(t=>`<div class="mixg"><span>${t==='sea'?'Biển':'Rừng'}</span>${MIX[t].map(([n,m],i)=>`<button class="mix${RX.mix===t+i&&Object.keys(PLAY).length?' on':''}" data-act="mix" data-t="${t}" data-i="${i}" title="${Object.keys(m).map(k=>SND[k][0]).join(' + ')}">${n}</button>`).join('')}</div>`).join('')}</div>
+      <details id="sdet"${RX.det?' open':''}><summary>Tự chỉnh từng âm</summary>${[['sea','Biển'],['forest','Rừng'],['all','Chung']].sort((a,b)=>a[0]===theme?-1:b[0]===theme?1:0).map(([g,gl])=>`<div class="sgl">${gl}</div><div class="snds">${Object.entries(SND).filter(([,x])=>x[2]===g).map(([k,[n]])=>`<div class="snd"><button class="${PLAY[k]?'on':''}" data-act="snd" data-k="${k}">${PLAY[k]?'■ ':'▶ '}${n}</button><input type="range" min="0" max="1" step="0.05" value="${vol(k)}" data-vol="${k}" aria-label="Âm lượng ${n}"></div>`).join('')}</div>`).join('')}</details></div></div></div>`}
 
 /* ================= FINANCE ================= */
 function vMoney(){const m=selMonth,[y,mo]=m.split('-').map(Number);
@@ -803,7 +848,8 @@ document.addEventListener('click',e=>{
   else if(a==='st-new'){const bd=$('#board'),p=S.board.projects.find(x=>x.id===curProj);if(p)p.up=Date.now();S.board.items.push({id:uid(),p:curProj,x:Math.round((bd?bd.scrollLeft:0)+30+Math.random()*120),y:Math.round((bd?bd.scrollTop:0)+30+Math.random()*80),text:'',c:S.board.items.length%STC.length});persist('board');render();const ts=$$('#view .stk textarea');if(ts.length)ts[ts.length-1].focus();return}
   else if(a==='st-color'){const s=S.board.items.find(x=>x.id===id);if(s){s.c=((s.c|0)+1)%STC.length;persist('board')}}
   else if(a==='st-del'){const i=fi(S.board.items,id);if(i>=0)rm(S.board.items,i,'board','Đã xoá giấy note')}
-  else if(a==='snd'){const k=b.dataset.k;PLAY[k]?sStop(k):sStart(k)}
+  else if(a==='snd'){const k=b.dataset.k;PLAY[k]?sStop(k):sStart(k);RX.mix=null;lsSet('ssh_rx',RX)}
+  else if(a==='mix'){const t=b.dataset.t,i=+b.dataset.i;if(RX.mix===t+i&&Object.keys(PLAY).length){Object.keys(PLAY).forEach(sStop);RX.mix=null;lsSet('ssh_rx',RX)}else playMix(t,i)}
   else if(a==='stopall'){Object.keys(PLAY).forEach(sStop);P.run=false;updPomo();if(view!=='relax')return}
   else if(a==='ptog'){ac();if(P.run)P.run=false;else{P.end=Date.now()+P.left*1000;P.run=true}b.classList.toggle('on',!P.run);updPomo();return}
   else if(a==='preset')pomoSet(P.focus,P.brk);
@@ -865,6 +911,7 @@ document.addEventListener('input',e=>{const el=e.target;
   else if(el.id==='rspd'){RX.spd=+el.value;lsSet('ssh_rx',RX);$('#rscene').style.setProperty('--spd',RX.spd);$('#rspdv').textContent=RX.spd+'×'}
   else if(el.id==='nsearch'){const q=el.value.toLowerCase();$$('.ncard').forEach(c=>{const n=S.notes.items.find(x=>x.id===c.dataset.nid);c.style.display=!q||(n&&n.text.toLowerCase().includes(q))?'':'none'})}
   else if(el.id==='asearch'){const q=el.value.toLowerCase();$$('[data-atxt]').forEach(r=>r.style.display=!q||r.dataset.atxt.includes(q)?'':'none')}});
+document.addEventListener('toggle',e=>{if(e.target.id==='sdet'){RX.det=e.target.open;lsSet('ssh_rx',RX)}},true);
 document.addEventListener('focusout',e=>{const d=e.target.dataset||{};if(d.note||d.st)setTimeout(()=>{const a=document.activeElement;if(!a||!(a.dataset&&(a.dataset.note||a.dataset.st)))render()},300)});
 /* kéo thả giấy note */
 document.addEventListener('pointerdown',e=>{const g=e.target.closest('[data-drag]');if(!g||e.target.closest('button'))return;const el=g.parentElement;
