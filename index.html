@@ -178,7 +178,7 @@ button.glass{cursor:pointer}
 .rcard button.on{background:#17201c;color:#fff}
 .ptime{font-size:46px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .snds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.scard{max-height:calc(100% - 90px);overflow-y:auto}
+.scard{max-height:58vh;overflow-y:auto}
 .mixes{display:flex;flex-direction:column;gap:8px;margin-top:8px}
 .mixg{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .mixg>span{font-size:12px;font-weight:700;width:36px;opacity:.65}
@@ -190,6 +190,13 @@ button.glass{cursor:pointer}
 input[type=range]{padding:0;min-height:26px;background:none;border:0;accent-color:var(--acc);width:100%}
 @media(max-width:760px){.rbot{grid-template-columns:minmax(0,1fr)}.scard{max-height:none}.snds{grid-template-columns:repeat(2,minmax(0,1fr))}.relax{height:auto;min-height:760px}}
 /* scene animation */
+.rtop .rctl{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.relax.min .rbot,.relax.min .rctl{display:none}
+.rpill{display:none;position:absolute;left:14px;bottom:14px;cursor:pointer;font-variant-numeric:tabular-nums}
+.relax.min .rpill{display:flex}
+.relax .rtop,.relax .rbot{transition:opacity .25s}
+body.rfs .side{display:none}body.rfs .app{grid-template-columns:minmax(0,1fr)}body.rfs main{padding:0;max-width:none}
+body.rfs .relax{height:100vh;min-height:100vh;border-radius:0;box-shadow:none}
 .scene .tr,.scene .bt{transform-box:fill-box;transform-origin:50% 100%}
 .anim .tr{animation:sway calc(3.6s / var(--spd,1)) ease-in-out infinite alternate}
 @keyframes sway{from{transform:rotate(-1.8deg)}to{transform:rotate(1.8deg)}}
@@ -516,7 +523,8 @@ function pomoSet(f,b){P.focus=f;P.brk=b;P.mode='focus';P.left=f*60;P.run=false;u
 const mmss=s=>p2(Math.floor(s/60))+':'+p2(s%60);
 function updPomo(){const t=$('#ptime');if(t){t.textContent=mmss(P.left);$('#pmode').textContent=(P.mode==='focus'?'Tập trung':'Nghỉ')+' · đã xong '+lsGet(sessKey(),0)+' phiên hôm nay';$('#pbtn').textContent=P.run?'Tạm dừng':'Bắt đầu'}updMini()}
 function updMini(){const names=Object.keys(PLAY).map(k=>SND[k][0]),parts=[];if(P.run)parts.push((P.mode==='focus'?'⏱ ':'☕ ')+mmss(P.left));if(names.length)parts.push('♪ '+names.join(', '));
-  $('#mini').hidden=!parts.length;$('#minitxt').textContent=parts.join(' · ')}
+  $('#mini').hidden=!parts.length;$('#minitxt').textContent=parts.join(' · ');
+  const pl=$('#rpill');if(pl){const mx=RX.mix&&names.length?MIX[RX.mix.replace(/\d+$/,'')]?.[+RX.mix.match(/\d+$/)]?.[0]:null;const q=[];q.push((P.mode==='focus'?'⏱ ':'☕ ')+mmss(P.left)+(P.run?'':' (dừng)'));if(names.length)q.push('♪ '+(mx||names.length+' âm'));pl.textContent=q.join('  ·  ')+'   ☰'}}
 setInterval(()=>{if(!P.run)return;P.left=Math.max(0,Math.round((P.end-Date.now())/1000));
   if(P.left===0){chime();P.run=false;if(P.mode==='focus'){lsSet(sessKey(),lsGet(sessKey(),0)+1);P.mode='brk';P.left=P.brk*60;toast('Hết phiên tập trung, nghỉ '+P.brk+' phút nhé',null,8000)}else{P.mode='focus';P.left=P.focus*60;toast('Hết giờ nghỉ, vào phiên mới thôi',null,8000)}}
   updPomo()},1000);
@@ -663,10 +671,18 @@ function vProject(){const ps=S.board.projects.filter(p=>!p.arch);
 
 /* ================= RELAX ================= */
 let RX=lsGet('ssh_rx',{spd:1,paused:false,night:null});
+let BIG=false;
+function setBig(on){BIG=on;document.body.classList.toggle('rfs',on);
+  if(on){RX.hide=true;lsSet('ssh_rx',RX);try{const r=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
+  else if(document.fullscreenElement){try{document.exitFullscreen()}catch(e){}}
+  render()}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&BIG)setBig(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&BIG&&!document.fullscreenElement)setBig(false)});
 function vRelax(){const night=RX.night==null?isDark():RX.night,lab=theme==='sea'?'Tốc độ sóng':'Tốc độ gió';
-  return `<div class="relax" id="relax"><svg class="scene anim${RX.paused?' paused':''}" id="rscene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" style="--spd:${RX.spd}" aria-hidden="true">${sceneSVG(theme,night,'R')}</svg>
-  <div class="rtop"><label class="glass">${lab}<input type="range" min="0.3" max="2.5" step="0.1" value="${RX.spd}" id="rspd" aria-label="${lab}"><span id="rspdv">${RX.spd}×</span></label>
-    <button class="glass" data-act="rx-pause">${RX.paused?'▶ Tiếp tục':'❚❚ Tạm dừng'}</button><button class="glass" data-act="rx-night">${night?'Chế độ ngày':'Chế độ đêm'}</button><button class="glass" data-act="rx-full" aria-label="Toàn màn hình">⛶</button></div>
+  return `<div class="relax${RX.hide?' min':''}" id="relax"><svg class="scene anim${RX.paused?' paused':''}" id="rscene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" style="--spd:${RX.spd}" aria-hidden="true">${sceneSVG(theme,night,'R')}</svg>
+  <div class="rtop"><span class="rctl"><label class="glass">${lab}<input type="range" min="0.3" max="2.5" step="0.1" value="${RX.spd}" id="rspd" aria-label="${lab}"><span id="rspdv">${RX.spd}×</span></label>
+    <button class="glass" data-act="rx-pause">${RX.paused?'▶ Tiếp tục':'❚❚ Tạm dừng'}</button><button class="glass" data-act="rx-night">${night?'Chế độ ngày':'Chế độ đêm'}</button></span><button class="glass" data-act="rx-hide">${RX.hide?'☰ Hiện bảng':'Ẩn bảng'}</button><button class="glass" data-act="rx-full" aria-label="${BIG?'Thoát phóng to':'Phóng to'}" title="${BIG?'Thoát phóng to (Esc)':'Phóng to'}">${BIG?'✕':'⛶'}</button></div>
+  <button class="glass rpill" data-act="rx-hide" id="rpill" title="Hiện bảng điều khiển"></button>
   <div class="rbot"><div class="rcard"><div class="ptime" id="ptime">${mmss(P.left)}</div><div style="font-size:13px;opacity:.75;margin:4px 0 10px" id="pmode"></div>
       <div class="row" style="gap:6px"><button class="${P.run?'':'on'}" id="pbtn" data-act="ptog">${P.run?'Tạm dừng':'Bắt đầu'}</button><button data-act="preset">Đặt lại</button>${[[25,5],[50,10]].map(([f,b])=>`<button class="${P.focus===f?'on':''}" data-act="pset" data-f="${f}" data-b="${b}">${f}/${b}</button>`).join('')}</div></div>
     <div class="rcard scard"><div class="row between"><b>Kết hợp sẵn</b>${Object.keys(PLAY).length?'<button class="sm" data-act="stopall">Tắt hết</button>':''}</div>
@@ -792,7 +808,7 @@ function render(){const ae=document.activeElement;
   if($('.lp .scroll'))$('.lp .scroll').scrollTop=lps;
   if(ro)ro.disconnect();const b=$('#wchart');if(b){ro=new ResizeObserver(drawW);ro.observe(b)}
   if(view==='relax')updPomo()}
-function route(){let h=location.hash.slice(1);if(OLD[h])h=OLD[h];view=VIEWS[h]?h:'hom-nay';if(view!=='project')curProj=null;const a=document.activeElement;if(a&&a.blur)a.blur();render();window.scrollTo(0,0)}
+function route(){let h=location.hash.slice(1);if(OLD[h])h=OLD[h];view=VIEWS[h]?h:'hom-nay';if(view!=='relax'&&BIG){BIG=false;document.body.classList.remove('rfs');if(document.fullscreenElement)try{document.exitFullscreen()}catch(e){}}if(view!=='project')curProj=null;const a=document.activeElement;if(a&&a.blur)a.blur();render();window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
 
 /* ================= HÀNH ĐỘNG ================= */
@@ -856,7 +872,8 @@ document.addEventListener('click',e=>{
   else if(a==='pset')pomoSet(+b.dataset.f,+b.dataset.b);
   else if(a==='rx-pause'){RX.paused=!RX.paused;lsSet('ssh_rx',RX)}
   else if(a==='rx-night'){const n=RX.night==null?isDark():RX.night;RX.night=!n;lsSet('ssh_rx',RX)}
-  else if(a==='rx-full'){const el=$('#relax');try{document.fullscreenElement?document.exitFullscreen():el.requestFullscreen().catch(()=>toast('Trình duyệt không cho toàn màn hình ở đây'))}catch(err){toast('Trình duyệt không cho toàn màn hình ở đây')}return}
+  else if(a==='rx-full'){setBig(!BIG);return}
+  else if(a==='rx-hide'){RX.hide=!RX.hide;lsSet('ssh_rx',RX)}
   else if(a==='rv-mode'){revMode=b.dataset.k}
   else if(a==='rv-nav'){const n=+b.dataset.n;if(!n)revAnchor=today();else if(revMode==='week')revAnchor=addDays(revAnchor,7*n);else{const [y,m]=revAnchor.split('-').map(Number);revAnchor=iso(new Date(y,m-1+n,1))}}
   else if(a==='ar-tab'){arTab=b.dataset.k}
