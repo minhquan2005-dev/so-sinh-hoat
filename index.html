@@ -169,13 +169,13 @@ button.sm{min-height:34px;padding:4px 12px;font-size:14px}
 .relax{position:relative;height:max(540px,calc(100vh - 68px));border-radius:24px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.15)}
 .relax>svg{position:absolute;inset:0;width:100%;height:100%}
 .rtop{position:absolute;top:14px;right:14px;left:14px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
-.glass{background:rgba(255,255,255,.72);color:#17201c;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.6);border-radius:999px;padding:4px 14px;min-height:40px;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500}
+.glass{background:light-dark(rgba(255,255,255,.72),rgba(14,22,30,.62));color:light-dark(#17201c,#e8eef0);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid light-dark(rgba(255,255,255,.6),rgba(255,255,255,.12));border-radius:999px;padding:4px 14px;min-height:40px;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500}
 .glass input[type=range]{width:110px}
 button.glass{cursor:pointer}
 .rbot{position:absolute;left:14px;right:14px;bottom:14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:end}
-.rcard{background:rgba(255,255,255,.75);color:#17201c;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:20px;padding:14px 16px;border:1px solid rgba(255,255,255,.6)}
-.rcard button{background:rgba(255,255,255,.7);color:#17201c;border-color:rgba(0,0,0,.08)}
-.rcard button.on{background:#17201c;color:#fff}
+.rcard{background:light-dark(rgba(255,255,255,.75),rgba(14,22,30,.66));color:light-dark(#17201c,#e8eef0);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:20px;padding:14px 16px;border:1px solid light-dark(rgba(255,255,255,.6),rgba(255,255,255,.1))}
+.rcard button{background:light-dark(rgba(255,255,255,.7),rgba(255,255,255,.08));color:inherit;border-color:light-dark(rgba(0,0,0,.08),rgba(255,255,255,.1))}
+.rcard button.on{background:light-dark(#17201c,#e8eef0);color:light-dark(#fff,#0e161e)}
 .ptime{font-size:46px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .snds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .scard{max-height:58vh;overflow-y:auto}
@@ -280,6 +280,8 @@ body.rfs .relax{height:100vh;min-height:100vh;border-radius:0;box-shadow:none}
 .anim .drip circle{animation:drip calc(13s / var(--spd,1)) ease-in infinite}
 @keyframes drip{0%,32%{opacity:0;transform:translateY(0)}36%{opacity:.9}52%{opacity:.8;transform:translateY(46px)}54%,100%{opacity:0;transform:translateY(46px)}}
 body.onrelax main{padding:0;max-width:none}
+body.onrelax #bg,body.onrelax #grain{display:none}
+body.onrelax{background:#0b1418}
 body.onrelax .relax{height:100vh;min-height:520px;border-radius:0;box-shadow:none}
 @media(max-width:860px){body.onrelax .relax{height:calc(100svh - 120px)}}
 .scene.paused *{animation-play-state:paused!important}
@@ -436,7 +438,7 @@ function tree(x,b,h,c,lit,cls,dl){const n=5,w=h*.44,r=[];for(let i=0;i<n;i++){co
   const L=r.map(([px,py])=>[2*x-px,py]).reverse(),pts=[[x,b-h],...r,...L].map(q=>f1(q[0])+' '+f1(q[1])).join(' '),half=[[x,b-h],...r,[x,r[r.length-1][1]]].map(q=>f1(q[0])+' '+f1(q[1])).join(' ');
   return `<g${cls?` class="${cls}" style="animation-delay:-${f1(dl)}s"`:''}><rect x="${f1(x-w*.05)}" y="${f1(b-h*.18)}" width="${f1(w*.1)}" height="${f1(h*.2)}" fill="${c}"/><polygon points="${pts}" fill="${c}"/>${lit?`<polygon points="${half}" fill="${lit}" opacity=".42"/>`:''}</g>`}
 function gdef(id,stops){return `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${stops.map(([o,c,op])=>`<stop offset="${o}" stop-color="${c}"${op!=null?` stop-opacity="${op}"`:''}/>`).join('')}</linearGradient>`}
-function baseDefs(extra){return `<defs><filter id="bl8" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="8"/></filter><filter id="bl20" filterUnits="userSpaceOnUse" x="-400" y="-300" width="2400" height="1500"><feGaussianBlur stdDeviation="22"/></filter><filter id="bl3" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>${extra}</defs>`}
+function baseDefs(extra){return `<defs><radialGradient id="soft"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><radialGradient id="softY"><stop offset="0" stop-color="#fff6c0"/><stop offset="1" stop-color="#fff6c0" stop-opacity="0"/></radialGradient><filter id="bl8" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="8"/></filter><filter id="bl20" filterUnits="userSpaceOnUse" x="-400" y="-300" width="2400" height="1500"><feGaussianBlur stdDeviation="22"/></filter><filter id="bl3" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>${extra}</defs>`}
 function bloom(x,y,r,c,op){return `<radialGradient id="bloom"><stop offset="0" stop-color="${c}" stop-opacity="${op}"/><stop offset=".35" stop-color="${c}" stop-opacity="${op*.35}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`}
 function twinkleStars(R,n,ymax){let s='';for(let i=0;i<n;i++){const r=R()<.12?1.6:R()*.9+.4;s+=`<circle class="tw" style="animation-delay:-${f1(R()*4)}s;animation-duration:${f1(2+R()*3)}s" cx="${f1(R()*1600)}" cy="${f1(R()*ymax)}" r="${f1(r)}" fill="#fff"/>`}return s}
 function shoot(R){let s='';for(let i=0;i<2;i++){const x=900+R()*600,y=40+R()*120;s+=`<g class="ss" style="animation-delay:-${f1(R()*15+i*7)}s"><line x1="${f1(x)}" y1="${f1(y)}" x2="${f1(x+90)}" y2="${f1(y-46)}" stroke="url(#ssg)" stroke-width="2" stroke-linecap="round"/></g>`}return s}
@@ -456,20 +458,20 @@ function forest(night){const R=mkR(17);
   if(night)s+=twinkleStars(R,110,420)+shoot(R);
   s+=`<circle cx="${sx}" cy="${sy}" r="${night?260:420}" fill="url(#bloom)"/><circle cx="${sx}" cy="${sy}" r="${night?34:58}" fill="${C.sun}"/>`;
   if(night)s+=`<circle cx="${sx-10}" cy="${sy-8}" r="7" fill="#000" opacity=".06"/><circle cx="${sx+12}" cy="${sy+10}" r="9" fill="#000" opacity=".05"/>`;
-  if(!night)s+=`<g class="cloudsoft"><ellipse cx="380" cy="170" rx="260" ry="26" fill="#fff" opacity=".55" filter="url(#bl20)"/><ellipse cx="1350" cy="120" rx="200" ry="18" fill="#fff" opacity=".5" filter="url(#bl20)"/></g>`;
+  if(!night)s+=`<g class="cloudsoft"><ellipse cx="380" cy="170" rx="300" ry="34" fill="url(#soft)" opacity=".7"/><ellipse cx="1350" cy="120" rx="240" ry="24" fill="url(#soft)" opacity=".6"/></g>`;
   const cfg=[[470,46,.004,7,[12,22],0],[540,40,.005,9,[22,38],0],[610,34,.006,13,[40,70],1],[700,30,.007,30,[90,150],2],[800,22,.008,70,[170,260],3]];
   cfg.forEach(([y,a,f,step,[h0,h1],tier],i)=>{const p=ridge(R,y,a,f),c=C.L[i];s+=`<path d="${rPath(p)}" fill="url(#L${i})"/>`;
     const lit=tier>=1?mix(c,C.lit,night?.25:.5):null,anim=tier>=2;
     for(let x=-30;x<1640;x+=step*(.7+R()*.6)){const h=h0+R()*(h1-h0);s+=tree(x,yAt(p,x)+h*.12+R()*6,h,c,lit,anim?'tr':'',R()*4)}
     if(i===1&&!night){for(let k=0;k<5;k++){const a2=-150+k*14+R()*6,len=1500,w=30+R()*60,ex=sx+Math.cos(a2*Math.PI/180)*len,ey=sy-Math.sin(a2*Math.PI/180)*len;s+=`<polygon class="ray" style="animation-delay:-${f1(k*1.7)}s" points="${sx},${sy} ${f1(ex-w)},${f1(ey)} ${f1(ex+w)},${f1(ey)}" fill="url(#ray)"/>`}}
-    if(i<4)s+=`<g class="mist" style="animation-duration:${30+i*12}s;animation-delay:-${f1(R()*20)}s"><ellipse cx="${f1(400+R()*800)}" cy="${y+a+10}" rx="${f1(620+R()*300)}" ry="${22+i*6}" fill="${C.mist}" opacity="${C.mo*(1-i*.15)}" filter="url(#bl20)"/></g>`;
+    if(i<4)s+=`<g class="mist" style="animation-duration:${30+i*12}s;animation-delay:-${f1(R()*20)}s"><ellipse cx="${f1(400+R()*800)}" cy="${y+a+10}" rx="${f1(700+R()*300)}" ry="${34+i*8}" fill="url(#soft)" opacity="${f1((night?.35:.85)*C.mo*(1-i*.15)/.55)}"/></g>`;
     if(i===1)s+=night?'':flock(R,260,7,'#4a5148',62,8,.8)+flock(R,190,4,'#5b6157',80,40,.6);
   });
   if(!night)s+=flock(R,330,1,'#2b3329',38,5,1.7);
   else s+=`<g class="gl" style="animation-duration:calc(70s / var(--spd,1));animation-delay:-25s"><g transform="translate(0 230)">${birdSil('#08121a',2.4,0,true)}</g></g>`;
   [[-60,880,470],[70,900,360],[1520,890,430],[1660,880,520]].forEach(([x,b,h])=>s+=tree(x,b,h,C.L[4],null,'tr',R()*4));
   for(let k=0;k<(night?34:26);k++){const x=R()*1600,y=night?560+R()*320:420+R()*420,r=night?2:1+R()*1.6;
-    s+=`<g class="${night?'ff':'mote'}" style="animation-delay:-${f1(R()*5)}s;animation-duration:${f1(3+R()*4)}s"><circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r*3.2)}" fill="${night?'#f3ef9a':'#fff3c8'}" opacity=".35" filter="url(#bl3)"/><circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="${night?'#fbf7c0':'#fffbe8'}"/></g>`}
+    s+=`<g class="${night?'ff':'mote'}" style="animation-delay:-${f1(R()*5)}s;animation-duration:${f1(3+R()*4)}s"><circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r*4.5)}" fill="url(#softY)" opacity="${night?.8:.6}"/><circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="${night?'#fbf7c0':'#fffbe8'}"/></g>`}
   return s}
 function boatSil(x,y,sc,c,refl,t,d){return `<g class="drift" style="--t:${t}s;animation-delay:-${f1(d)}s"><g transform="translate(${x} ${y}) scale(${sc})"><g class="bt"><path d="M-36 0H36L26 9H-26Z" fill="${c}"/><path d="M1-2V-70L34-6Z" fill="${c}"/><path d="M-3-6V-54L-28-6Z" fill="${c}"/></g><g opacity="${refl}" transform="scale(1 -.6) translate(0 -22)"><path d="M-36 0H36L26 9H-26Z" fill="${c}"/><path d="M1-2V-70L34-6Z" fill="${c}" opacity=".5"/></g></g></g>`}
 const DOLPHIN='<path d="M-56-1C-40-4-20-12 0-15C18-17 32-15 42-10C47-12 52-11 54-8L67-5C61-2 53-1 47 0C37 6 18 10 0 10C-20 9-40 5-56 1Z"/><path d="M-55 0-72-8-66 0-72 8Z"/><path d="M4-15C0-24-6-30-15-33C-9-25-9-19-11-13Z"/><path d="M24 4C20 10 16 14 9 17C13 11 15 7 17 4Z"/>';
@@ -478,7 +480,7 @@ function dolphinSil(id,x,base,c,d,flip,sc,rim){const tr=`translate(${x} ${base})
   <g transform="${tr}"><g class="splx" style="animation-delay:-${f1(d)}s"><ellipse rx="24" ry="3.5" fill="#fff" opacity=".85" filter="url(#bl3)"/><circle cx="-6" cy="-11" r="2.4" fill="#fff"/><circle cx="7" cy="-16" r="1.8" fill="#fff"/><circle cx="2" cy="-22" r="1.4" fill="#fff"/></g>
   <g transform="translate(190 0)"><g class="splen" style="animation-delay:-${f1(d)}s"><ellipse rx="28" ry="4" fill="#fff" opacity=".85" filter="url(#bl3)"/><circle cx="-8" cy="-13" r="2.6" fill="#fff"/><circle cx="9" cy="-18" r="2" fill="#fff"/><circle cx="0" cy="-26" r="1.6" fill="#fff"/></g><g class="rip" style="animation-delay:-${f1(d)}s"><ellipse rx="30" ry="5" fill="none" stroke="#fff" stroke-width="1.4" opacity=".7"/></g></g></g>`}
 function jellyfish(R,x,y,c,sc){const tents=[-10,-6,-2,2,6,10].map(t=>{const L=38+R()*30;return `<path d="M${t} 1C${t-4} ${f1(L*.3)} ${t+4} ${f1(L*.55)} ${f1(t-2)} ${f1(L)}" stroke="${c}" stroke-width=".9" fill="none" opacity=".45"/>`}).join('');
-  return `<g transform="translate(${x} ${y}) scale(${sc})"><g class="jdrift" style="animation-delay:-${f1(R()*20)}s"><g class="jfloat" style="animation-delay:-${f1(R()*3.2)}s"><circle cy="-6" r="30" fill="${c}" opacity=".22" filter="url(#bl8)"/>
+  return `<g transform="translate(${x} ${y}) scale(${sc})"><g class="jdrift" style="animation-delay:-${f1(R()*20)}s"><g class="jfloat" style="animation-delay:-${f1(R()*3.2)}s"><circle cy="-6" r="34" fill="url(#jg${c.slice(1)})" opacity=".55"/>
   <g class="jtent" style="animation-delay:-${f1(R()*3.2)}s">${tents}<path d="M-3 1C-7 14 1 22-4 34C-2 26 3 20 0 1Z" fill="${c}" opacity=".35"/><path d="M3 1C7 16 -1 24 4 38C6 28 2 18 5 1Z" fill="${c}" opacity=".35"/></g>
   <g class="jbell" style="animation-delay:-${f1(R()*3.2)}s"><path d="M-16 0C-16-14-9-21 0-21C9-21 16-14 16 0C13 2 10 0 8 2C5 0 3 2 0 1C-3 2-5 0-8 2C-10 0-13 2-16 0Z" fill="${c}" opacity=".5"/><path d="M-11-6C-10-14-5-17 0-17C5-17 10-14 11-6" fill="none" stroke="#fff" stroke-width="1.2" opacity=".45"/><ellipse cy="-9" rx="6" ry="4" fill="#fff" opacity=".18"/></g></g></g></g>`}
 function sea(night){const R=mkR(23),H=470;
@@ -486,12 +488,12 @@ function sea(night){const R=mkR(23),H=470;
     :{sky:['#8fb3c9','#e6d6bd','#fbdcb2'],sun:'#fff3d2',bl:'#ffd59a',sea:['#ecd5b3','#a9bdbd','#5f8999','#2a5466'],isl:['#8e9ba2','#a9b0ac'],sil:'#22323c',glit:'#fff2cc',line:'#ffffff',lo:.16,sand:['#e9d2a8','#cdab7d'],foam:'#ffffff'};
   const sx=1040,sy=night?280:405;
   let d=gdef('sky',[[0,C.sky[0]],[.6,C.sky[1]],[1,C.sky[2]]])+bloom(sx,sy,0,C.bl,night?.5:.95)+gdef('seaG',[[0,C.sea[0]],[.12,C.sea[1]],[.5,C.sea[2]],[1,C.sea[3]]])+gdef('isl',[[0,C.isl[0]],[1,mix(C.isl[0],C.sky[2],.6)]])+gdef('sand',[[0,C.sand[0]],[1,C.sand[1]]])
-    +`<linearGradient id="ssg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient><linearGradient id="path" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.glit}" stop-opacity="${night?.25:.55}"/><stop offset="1" stop-color="${C.glit}" stop-opacity="0"/></linearGradient>`;
+    +['6ff0ff','8fb4ff','c79bff','ff9ad5'].map(c=>`<radialGradient id="jg${c}"><stop offset="0" stop-color="#${c}" stop-opacity=".7"/><stop offset="1" stop-color="#${c}" stop-opacity="0"/></radialGradient>`).join('')+`<linearGradient id="ssg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient><linearGradient id="path" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.glit}" stop-opacity="${night?.25:.55}"/><stop offset="1" stop-color="${C.glit}" stop-opacity="0"/></linearGradient>`;
   let s=baseDefs(d)+`<rect width="1600" height="900" fill="url(#sky)"/>`;
   if(night)s+=twinkleStars(R,130,400)+shoot(R);
   s+=`<circle cx="${sx}" cy="${sy}" r="${night?300:460}" fill="url(#bloom)"/><circle cx="${sx}" cy="${sy}" r="${night?36:52}" fill="${C.sun}"/>`;
   if(night)s+=`<circle cx="${sx-11}" cy="${sy-9}" r="8" fill="#000" opacity=".06"/><circle cx="${sx+13}" cy="${sy+11}" r="10" fill="#000" opacity=".05"/>`;
-  s+=`<g class="cloudsoft">${[[300,250,340,20],[760,190,260,14],[1380,300,300,16],[560,330,420,10]].map(([x,y,rx,ry])=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${night?'#2c4566':'#fff1df'}" opacity="${night?.35:.6}" filter="url(#bl20)"/>`).join('')}</g>`;
+  s+=`<g class="cloudsoft">${[[300,250,340,20],[760,190,260,14],[1380,300,300,16],[560,330,420,10]].map(([x,y,rx,ry])=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry*2.2}" fill="url(#soft)" opacity="${night?.12:.55}"/>`).join('')}</g>`;
   if(!night)s+=flock(R,250,3,'#3c464c',75,10,1.1,true)+flock(R,180,2,'#4a5358',95,50,.8,true);
   s+=`<path d="M-20 ${H}C40 ${H-40} 120 ${H-70} 230 ${H-58}C300 ${H-52} 360 ${H-30} 470 ${H}Z" fill="url(#isl)"/><path d="M1280 ${H}C1330 ${H-22} 1400 ${H-30} 1470 ${H-18}C1500 ${H-12} 1530 ${H-4} 1560 ${H}Z" fill="url(#isl)" opacity=".8"/>`;
   s+=`<rect y="${H}" width="1600" height="${900-H}" fill="url(#seaG)"/><rect x="${sx-160}" y="${H}" width="320" height="${900-H}" fill="url(#path)" filter="url(#bl20)"/>`;
@@ -500,7 +502,7 @@ function sea(night){const R=mkR(23),H=470;
   for(let k=0;k<16;k++){const y=H+8+Math.pow(k/15,1.7)*400,amp=1+k*.5,len=120+k*24,op=C.lo*(.5+k/30);
     let p=`M-${len} ${f1(y)}`;for(let x=-len;x<=1600+len*2;x+=len/2)p+=`q${len/4} ${f1(-amp*((x/len*2)%2?1:-1))} ${len/2} 0`;
     s+=`<g class="wv" style="--len:-${len}px;--t:${f1(18-k*.6)}s"><path d="${p}" fill="none" stroke="${C.line}" stroke-width="${f1(.6+k*.12)}" opacity="${f1(op)}"/></g>`}
-  for(let k=0;k<110;k++){const t=Math.pow(R(),1.4),y=H+4+t*400,spread=12+t*230,x=sx+(R()-.5)*2*spread*(.4+R()*.6),w=2+t*26*R()+2,hh=.8+t*2.2;
+  for(let k=0;k<70;k++){const t=Math.pow(R(),1.4),y=H+4+t*400,spread=12+t*230,x=sx+(R()-.5)*2*spread*(.4+R()*.6),w=2+t*26*R()+2,hh=.8+t*2.2;
     s+=`<ellipse class="sp" style="animation-delay:-${f1(R()*3)}s;animation-duration:${f1(1.2+R()*2.2)}s" cx="${f1(x)}" cy="${f1(y)}" rx="${f1(w)}" ry="${f1(hh)}" fill="${C.glit}"/>`}
   if(!night)s+=dolphinSil('cd1',900,H+150,C.sil,0,false,.85,'#ffe1a8')+dolphinSil('cd2',950,H+168,C.sil,.45,false,.9,'#ffe1a8')+dolphinSil('cd3',1330,H+120,C.sil,5.5,true,.65,'#ffe1a8');
   else{s+=`<clipPath id="ct"><rect x="0" y="0" width="1600" height="${H+132}"/></clipPath><g clip-path="url(#ct)"><g transform="translate(${sx-60} ${H+132})"><g class="tail"><path d="M-7 0C-7-18-5-30-3-38C-12-41-24-46-36-55C-44-61-52-63-58-62C-54-60-52-57-50-55C-47-57-45-54-43-53C-40-55-38-52-36-51C-28-47-14-44 0-47C14-44 28-47 36-51C38-52 40-55 43-53C45-54 47-57 50-55C52-57 54-60 58-62C52-63 44-61 36-55C24-46 12-41 3-38C5-30 7-18 7 0Z" fill="${C.sil}" stroke="rgba(200,225,255,.4)" stroke-width="1.3"/><g class="drip">${[-40,-22,-6,10,30,46].map((x,k)=>`<circle cx="${x}" cy="${-50+Math.abs(x)*.12}" r="${k%2?1.6:2.2}" fill="#dbe9ff" style="animation-delay:-${k*.13}s"/>`).join("")}</g></g></g></g><g transform="translate(${sx-60} ${H+132})"><g class="tspl"><ellipse rx="54" ry="7" fill="#dbe9ff" opacity=".75" filter="url(#bl3)"/><circle cx="-30" cy="-24" r="3.4" fill="#e8f2ff"/><circle cx="22" cy="-32" r="3" fill="#e8f2ff"/><circle cx="2" cy="-44" r="2.6" fill="#e8f2ff"/></g></g>`;
@@ -510,11 +512,12 @@ function sea(night){const R=mkR(23),H=470;
   s+=`<g class="wash"><path d="M-20 752C200 734 420 752 640 792C760 814 860 852 960 896" stroke="${C.foam}" stroke-width="${night?7:6}" fill="none" opacity="${night?.75:.85}" filter="url(#bl3)" stroke-linecap="round"/>${night?`<path d="M-20 752C200 734 420 752 640 792C760 814 860 852 960 896" stroke="${C.foam}" stroke-width="22" fill="none" opacity=".35" filter="url(#bl8)"/>`:''}<path d="M-20 744C220 728 440 746 660 786" stroke="${C.foam}" stroke-width="2" fill="none" opacity=".45" stroke-dasharray="40 26"/></g>`;
   return s}
 const sceneSVG=(th,night,sfx)=>{let s=th==='sea'?sea(night):forest(night);if(sfx)s=s.replace(/id="([\w-]+)"/g,'id="$1'+sfx+'"').replace(/url\(#([\w-]+)\)/g,'url(#$1'+sfx+')');return s};
-const isDark=()=>{const t=document.documentElement.dataset.theme;return t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)};
+const sysDark=()=>{const t=document.documentElement.dataset.theme;return t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)};
 let theme=lsGet('ssh_theme','forest');
+const isDark=()=>{const r=lsGet('ssh_rx',{});return r&&r.night!=null?r.night:sysDark()};
 const BRAND={forest:'<svg viewBox="0 0 28 28"><rect x="2" y="3" width="9" height="9" rx="1.5" fill="var(--ink)"/><path d="M6.5 15l5 9h-10z" fill="var(--ink)"/><path d="M20 3l4 6h-2.5l3.5 5h-2.5l3 4H13.5l3-4H14l3.5-5H15z" fill="var(--ink)"/><circle cx="20" cy="22" r="4" fill="var(--ink)"/></svg>',
  sea:'<svg viewBox="0 0 28 28"><circle cx="20" cy="8" r="5" fill="var(--acc)"/><path d="M2 16q3-3 6 0t6 0 6 0 6 0" fill="none" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round"/><path d="M2 22q3-3 6 0t6 0 6 0 6 0" fill="none" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round"/></svg>'};
-function applyTheme(t){theme=t==='sea'?'sea':'forest';lsSet('ssh_theme',theme);document.documentElement.dataset.scene=theme;
+function applyTheme(t){theme=t==='sea'?'sea':'forest';{const r=lsGet('ssh_rx',{});document.documentElement.style.colorScheme=r&&r.night!=null?(r.night?'dark':'light'):''}lsSet('ssh_theme',theme);document.documentElement.dataset.scene=theme;
   $('#bg').innerHTML=sceneSVG(theme,isDark());$('#bg').classList.toggle('anim',lsGet('ssh_bganim',true));document.body.style.background=PAL[theme][isDark()?'night':'day'].sky[1];
   $('#brand').innerHTML=BRAND[theme]+'Sổ sinh hoạt';$('#gbrand').innerHTML=BRAND[theme]+'Sổ sinh hoạt';
   document.querySelector('meta[name=theme-color]')?.setAttribute('content',theme==='sea'?'#0b5873':'#1f3f33')}
@@ -821,8 +824,8 @@ function setBig(on){BIG=on;document.body.classList.toggle('rfs',on);
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&BIG)setBig(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&BIG&&!document.fullscreenElement)setBig(false)});
 const VIDEO_OK=false;function mountVideo(){}function stopVideo(){}
-function vRelax(){const vm=false,night=RX.night==null?isDark():RX.night,lab=theme==='sea'?'Tốc độ sóng':'Tốc độ gió';
-  return `<div class="relax${RX.hide?' min':''}" id="relax"><svg class="scene${vm?'':' anim'}${RX.paused?' paused':''}" id="rscene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" style="--spd:${RX.spd}" aria-hidden="true">${sceneSVG(theme,night,'R')}</svg>
+function vRelax(){const vm=false,night=isDark(),lab=theme==='sea'?'Tốc độ sóng':'Tốc độ gió';
+  return `<div class="relax${RX.hide?' min':''}" id="relax"><svg class="scene anim${RX.paused?' paused':''}" id="rscene" data-k="${theme}-${night}" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" style="--spd:${RX.spd}" aria-hidden="true"></svg>
   <div class="rtop"><span class="rctl rscn"></span>
     <span class="rctl">${vm?'':`<label class="glass">${lab}<input type="range" min="0.3" max="2.5" step="0.1" value="${RX.spd}" id="rspd" aria-label="${lab}"><span id="rspdv">${RX.spd}×</span></label>
     <button class="glass" data-act="rx-pause">${RX.paused?'▶ Tiếp tục':'❚❚ Tạm dừng'}</button><button class="glass" data-act="rx-night">${night?'Chế độ ngày':'Chế độ đêm'}</button>`}</span><span class="rkeep"><button class="glass" data-act="rx-hide">${RX.hide?'☰ Hiện bảng':'Ẩn bảng'}</button><button class="glass" data-act="rx-full" aria-label="${BIG?'Thoát phóng to':'Phóng to'}" title="${BIG?'Thoát phóng to (Esc)':'Phóng to'}">${BIG?'✕':'⛶'}</button></span></div>
@@ -949,7 +952,9 @@ function render(){const ae=document.activeElement;
   if(drag)return;
   $$('#menu a').forEach(a=>a.getAttribute('href')==='#'+view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   const sc=$('#board')?[$('#board').scrollLeft,$('#board').scrollTop]:null,lps=$('.lp .scroll')?$('.lp .scroll').scrollTop:0;
+  const oldSc=$('#rscene');if(oldSc)oldSc.remove();
   $('#view').innerHTML=(VIEWS[view]||vToday)();
+  const ph=$('#rscene');if(ph){if(oldSc&&oldSc.dataset.k===ph.dataset.k){oldSc.setAttribute('class',ph.getAttribute('class'));oldSc.style.cssText=ph.style.cssText;ph.replaceWith(oldSc)}else ph.innerHTML=sceneSVG(theme,isDark(),'R')}
   if(sc&&$('#board')){$('#board').scrollLeft=sc[0];$('#board').scrollTop=sc[1]}
   if($('.lp .scroll'))$('.lp .scroll').scrollTop=lps;
   if(ro)ro.disconnect();const b=$('#wchart');if(b){ro=new ResizeObserver(drawW);ro.observe(b)}
@@ -1017,7 +1022,7 @@ document.addEventListener('click',e=>{
   else if(a==='preset')pomoSet(P.focus,P.brk);
   else if(a==='pset')pomoSet(+b.dataset.f,+b.dataset.b);
   else if(a==='rx-pause'){RX.paused=!RX.paused;lsSet('ssh_rx',RX)}
-  else if(a==='rx-night'){const n=RX.night==null?isDark():RX.night;RX.night=!n;lsSet('ssh_rx',RX)}
+  else if(a==='rx-night'){const n=isDark();RX.night=(!n===sysDark())?null:!n;lsSet('ssh_rx',RX);applyTheme(theme)}
   else if(a==='rx-full'){setBig(!BIG);return}
   else if(a==='rx-hide'){RX.hide=!RX.hide;lsSet('ssh_rx',RX)}
   else if(a==='rv-mode'){revMode=b.dataset.k}
