@@ -191,6 +191,16 @@ input[type=range]{padding:0;min-height:26px;background:none;border:0;accent-colo
 @media(max-width:760px){.rbot{grid-template-columns:minmax(0,1fr)}.scard{max-height:none}.snds{grid-template-columns:repeat(2,minmax(0,1fr))}.relax{height:auto;min-height:760px}}
 /* scene animation */
 .rtop .rctl{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.rtop{justify-content:space-between!important;align-items:flex-start}
+.rtop .rscn{justify-content:flex-start;flex:1 1 auto}
+.rkeep{display:flex;gap:8px;flex:none}
+.rtop .pill.glass button{min-height:34px;color:#17201c}
+.rtop .pill.glass button[aria-pressed=true]{background:#17201c;color:#fff}
+.glass.on{background:#17201c;color:#fff}
+#rvideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s}
+#rvideo.ok{opacity:1}
+.vcred{position:absolute;right:14px;bottom:6px;font-size:11px;color:rgba(255,255,255,.75);text-decoration:none;text-shadow:0 1px 2px #0008}
+.relax.min .vcred{bottom:6px}
 .relax.min .rbot,.relax.min .rctl{display:none}
 .rpill{display:none;position:absolute;left:14px;bottom:14px;cursor:pointer;font-variant-numeric:tabular-nums}
 .relax.min .rpill{display:flex}
@@ -733,10 +743,24 @@ function setBig(on){BIG=on;document.body.classList.toggle('rfs',on);
   render()}
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&BIG)setBig(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&BIG&&!document.fullscreenElement)setBig(false)});
-function vRelax(){const night=RX.night==null?isDark():RX.night,lab=theme==='sea'?'Tốc độ sóng':'Tốc độ gió';
-  return `<div class="relax${RX.hide?' min':''}" id="relax"><svg class="scene anim${RX.paused?' paused':''}" id="rscene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" style="--spd:${RX.spd}" aria-hidden="true">${sceneSVG(theme,night,'R')}</svg>
-  <div class="rtop"><span class="rctl"><label class="glass">${lab}<input type="range" min="0.3" max="2.5" step="0.1" value="${RX.spd}" id="rspd" aria-label="${lab}"><span id="rspdv">${RX.spd}×</span></label>
-    <button class="glass" data-act="rx-pause">${RX.paused?'▶ Tiếp tục':'❚❚ Tạm dừng'}</button><button class="glass" data-act="rx-night">${night?'Chế độ ngày':'Chế độ đêm'}</button></span><button class="glass" data-act="rx-hide">${RX.hide?'☰ Hiện bảng':'Ẩn bảng'}</button><button class="glass" data-act="rx-full" aria-label="${BIG?'Thoát phóng to':'Phóng to'}" title="${BIG?'Thoát phóng to (Esc)':'Phóng to'}">${BIG?'✕':'⛶'}</button></div>
+const VIDEO_OK=true;/*VIDEOFLAG*/
+const PV='https://videos.pexels.com/video-files/';
+const VIDS={sea:[['bienxanh','Biển xanh',PV+'2260457/2260457-hd_1280_720_25fps.mp4','https://www.pexels.com/video/2260457/'],['hoanghon','Hoàng hôn',PV+'12785202/12785202-hd_1280_720_30fps.mp4','https://www.pexels.com/video/12785202/'],['trangbien','Trăng trên biển',PV+'32597068/13899853_1280_720_24fps.mp4','https://www.pexels.com/video/32597068/']],
+ forest:[['binhminh','Bình minh sương',PV+'28903255/12510792_1280_720_60fps.mp4','https://www.pexels.com/video/28903255/'],['suoi','Suối rừng',PV+'40818269/17438845_1280_720_30fps.mp4','https://www.pexels.com/video/40818269/'],['muarung','Mưa rừng',PV+'14213651/14213651-hd_1366_720_24fps.mp4','https://www.pexels.com/video/14213651/'],['suongxanh','Rừng sương xanh',PV+'10550175/10550175-hd_1280_720_30fps.mp4','https://www.pexels.com/video/10550175/']]};
+const RV=document.createElement('video');RV.muted=true;RV.loop=true;RV.playsInline=true;RV.setAttribute('playsinline','');RV.setAttribute('muted','');RV.preload='auto';RV.id='rvideo';RV.setAttribute('aria-hidden','true');
+RV.addEventListener('playing',()=>RV.classList.add('ok'));RV.addEventListener('error',()=>{if(RV.getAttribute('src')){RV.classList.remove('ok');toast('Không tải được video, đang hiện tranh vẽ. Kiểm tra mạng nhé')}});
+const curVid=()=>{const L=VIDS[theme],id=(RX.vid||{})[theme];return L.find(v=>v[0]===id)||L[0]};
+function mountVideo(){const box=$('#relax');if(!box)return;if(!VIDEO_OK||(RX.mode||'video')!=='video'){stopVideo();return}
+  const v=curVid();if(RV.getAttribute('src')!==v[2]){RV.classList.remove('ok');RV.src=v[2]}
+  box.insertBefore(RV,box.children[1]||null);RV.play().catch(()=>{})}
+function stopVideo(){if(RV.getAttribute('src')){RV.pause();RV.removeAttribute('src');RV.load();RV.classList.remove('ok')}if(RV.parentNode)RV.remove()}
+function vRelax(){const vm=VIDEO_OK&&(RX.mode||'video')==='video',night=RX.night==null?isDark():RX.night,lab=theme==='sea'?'Tốc độ sóng':'Tốc độ gió';
+  return `<div class="relax${RX.hide?' min':''}" id="relax"><svg class="scene${vm?'':' anim'}${RX.paused?' paused':''}" id="rscene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" style="--spd:${RX.spd}" aria-hidden="true">${sceneSVG(theme,night,'R')}</svg>
+  <div class="rtop"><span class="rctl rscn">${VIDEO_OK?'':'<!--'}<span class="pill glass" style="padding:3px"><button data-act="rx-mode" data-k="video" aria-pressed="${vm}">Cảnh thật</button><button data-act="rx-mode" data-k="art" aria-pressed="${!vm}">Tranh vẽ</button></span>${VIDEO_OK?'':'-->'}
+    ${vm?VIDS[theme].map(v=>`<button class="glass${curVid()[0]===v[0]?' on':''}" data-act="rx-vid" data-k="${v[0]}">${v[1]}</button>`).join(''):''}</span>
+    <span class="rctl">${vm?'':`<label class="glass">${lab}<input type="range" min="0.3" max="2.5" step="0.1" value="${RX.spd}" id="rspd" aria-label="${lab}"><span id="rspdv">${RX.spd}×</span></label>
+    <button class="glass" data-act="rx-pause">${RX.paused?'▶ Tiếp tục':'❚❚ Tạm dừng'}</button><button class="glass" data-act="rx-night">${night?'Chế độ ngày':'Chế độ đêm'}</button>`}</span><span class="rkeep"><button class="glass" data-act="rx-hide">${RX.hide?'☰ Hiện bảng':'Ẩn bảng'}</button><button class="glass" data-act="rx-full" aria-label="${BIG?'Thoát phóng to':'Phóng to'}" title="${BIG?'Thoát phóng to (Esc)':'Phóng to'}">${BIG?'✕':'⛶'}</button></span></div>
+  ${vm?`<a class="vcred" href="${curVid()[3]}" target="_blank" rel="noopener">Video: Pexels</a>`:''}
   <button class="glass rpill" data-act="rx-hide" id="rpill" title="Hiện bảng điều khiển"></button>
   <div class="rbot"><div class="rcard"><div class="ptime" id="ptime">${mmss(P.left)}</div><div style="font-size:13px;opacity:.75;margin:4px 0 10px" id="pmode"></div>
       <div class="row" style="gap:6px"><button class="${P.run?'':'on'}" id="pbtn" data-act="ptog">${P.run?'Tạm dừng':'Bắt đầu'}</button><button data-act="preset">Đặt lại</button>${[[25,5],[50,10]].map(([f,b])=>`<button class="${P.focus===f?'on':''}" data-act="pset" data-f="${f}" data-b="${b}">${f}/${b}</button>`).join('')}</div></div>
@@ -863,8 +887,8 @@ function render(){const ae=document.activeElement;
   if(sc&&$('#board')){$('#board').scrollLeft=sc[0];$('#board').scrollTop=sc[1]}
   if($('.lp .scroll'))$('.lp .scroll').scrollTop=lps;
   if(ro)ro.disconnect();const b=$('#wchart');if(b){ro=new ResizeObserver(drawW);ro.observe(b)}
-  if(view==='relax')updPomo()}
-function route(){let h=location.hash.slice(1);if(OLD[h])h=OLD[h];view=VIEWS[h]?h:'hom-nay';if(view!=='relax'&&BIG){BIG=false;document.body.classList.remove('rfs');if(document.fullscreenElement)try{document.exitFullscreen()}catch(e){}}if(view!=='project')curProj=null;const a=document.activeElement;if(a&&a.blur)a.blur();render();window.scrollTo(0,0)}
+  if(view==='relax'){updPomo();mountVideo()}}
+function route(){let h=location.hash.slice(1);if(OLD[h])h=OLD[h];view=VIEWS[h]?h:'hom-nay';if(view!=='relax'&&BIG){BIG=false;document.body.classList.remove('rfs');if(document.fullscreenElement)try{document.exitFullscreen()}catch(e){}}if(view!=='project')curProj=null;if(view!=='relax')stopVideo();const a=document.activeElement;if(a&&a.blur)a.blur();render();window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
 
 /* ================= HÀNH ĐỘNG ================= */
@@ -929,6 +953,8 @@ document.addEventListener('click',e=>{
   else if(a==='rx-pause'){RX.paused=!RX.paused;lsSet('ssh_rx',RX)}
   else if(a==='rx-night'){const n=RX.night==null?isDark():RX.night;RX.night=!n;lsSet('ssh_rx',RX)}
   else if(a==='rx-full'){setBig(!BIG);return}
+  else if(a==='rx-mode'){RX.mode=b.dataset.k;lsSet('ssh_rx',RX)}
+  else if(a==='rx-vid'){RX.vid=Object.assign({},RX.vid,{[theme]:b.dataset.k});lsSet('ssh_rx',RX)}
   else if(a==='rx-hide'){RX.hide=!RX.hide;lsSet('ssh_rx',RX)}
   else if(a==='rv-mode'){revMode=b.dataset.k}
   else if(a==='rv-nav'){const n=+b.dataset.n;if(!n)revAnchor=today();else if(revMode==='week')revAnchor=addDays(revAnchor,7*n);else{const [y,m]=revAnchor.split('-').map(Number);revAnchor=iso(new Date(y,m-1+n,1))}}
